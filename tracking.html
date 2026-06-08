@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracking Delivery Order</title>
+
+  <!-- Vue JS -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+  <!-- DATA -->
+  <script src="js/dataBahanAjar.js"></script>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#f4f6f9;
+      padding:20px;
+    }
+
+    /* NAVBAR */
+    .navbar{
+      background:#2c3e50;
+      padding:15px 25px;
+      border-radius:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .logo{
+      color:white;
+      font-size:20px;
+      font-weight:bold;
+    }
+
+    .nav-links{
+      display:flex;
+      gap:20px;
+      list-style:none;
+    }
+
+    .nav-links a{
+      color:white;
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    .nav-links a:hover{
+      color:#f1c40f;
+    }
+
+    h1{
+      margin-bottom:20px;
+      color:#2c3e50;
+    }
+
+    .card{
+      background:white;
+      padding:20px;
+      border-radius:12px;
+      margin-bottom:20px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:15px;
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+    }
+
+    label{
+      margin-bottom:8px;
+      font-weight:bold;
+      color:#2c3e50;
+    }
+
+    input,
+    select{
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:8px;
+    }
+
+    button{
+      padding:12px 18px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .btn-primary{
+      background:#3498db;
+      color:white;
+    }
+
+    .btn-danger{
+      background:#e74c3c;
+      color:white;
+    }
+
+    .btn-success{
+      background:#2ecc71;
+      color:white;
+    }
+
+    .btn-warning{
+      background:#f39c12;
+      color:white;
+    }
+
+    .button-group{
+      display:flex;
+      gap:10px;
+      margin-top:15px;
+      flex-wrap:wrap;
+    }
+
+    .status{
+      padding:6px 12px;
+      border-radius:20px;
+      color:white;
+      font-size:12px;
+      font-weight:bold;
+      display:inline-block;
+    }
+
+    .dalam{
+      background:orange;
+    }
+
+    .selesai{
+      background:green;
+    }
+
+    .pending{
+      background:red;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:20px;
+    }
+
+    th{
+      background:#3498db;
+      color:white;
+      padding:12px;
+      text-align:left;
+    }
+
+    td{
+      padding:12px;
+      border-bottom:1px solid #ddd;
+      vertical-align:top;
+    }
+
+    tr:hover{
+      background:#f9f9f9;
+    }
+
+    .timeline{
+      background:#f8f9fa;
+      padding:10px;
+      border-radius:8px;
+    }
+
+    .timeline-item{
+      margin-bottom:10px;
+      padding-left:10px;
+      border-left:3px solid #3498db;
+    }
+
+    .paket-box{
+      margin-top:15px;
+      background:#f8f9fa;
+      padding:15px;
+      border-radius:10px;
+    }
+
+    .empty{
+      text-align:center;
+      padding:20px;
+      color:#777;
+    }
+  </style>
+</head>
+<body>
+
+<div id="trackingApp">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+
+    <div class="logo">
+      📚 Sistem Bahan Ajar UT
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="stok.html">Stok</a></li>
+      <li><a href="tracking.html">Tracking</a></li>
+    </ul>
+
+  </nav>
+
+  <h1>Tracking Delivery Order</h1>
+
+  <!-- FORM TAMBAH DO -->
+  <div class="card">
+
+    <h2>Tambah Delivery Order</h2>
+
+    <br>
+
+    <div class="grid">
+
+      <!-- NOMOR DO -->
+      <div class="form-group">
+        <label>Nomor DO</label>
+
+        <input
+          type="text"
+          v-model="form.nomorDO"
+          readonly
+        >
+      </div>
+
+      <!-- NIM -->
+      <div class="form-group">
+        <label>NIM</label>
+
+        <input
+          type="text"
+          v-model="form.nim"
+          placeholder="Masukkan NIM"
+        >
+      </div>
+
+      <!-- NAMA -->
+      <div class="form-group">
+        <label>Nama Mahasiswa</label>
+
+        <input
+          type="text"
+          v-model="form.nama"
+          placeholder="Masukkan Nama"
+        >
+      </div>
+
+      <!-- EKSPEDISI -->
+      <div class="form-group">
+        <label>Ekspedisi</label>
+
+        <select v-model="form.ekspedisi">
+
+          <option value="">
+            Pilih Ekspedisi
+          </option>
+
+          <option
+            v-for="item in pengirimanList"
+            :key="item.kode"
+            :value="item.nama"
+          >
+            {{ item.nama }}
+          </option>
+
+        </select>
+      </div>
+
+      <!-- PAKET -->
+      <div class="form-group">
+        <label>Paket Bahan Ajar</label>
+
+        <select v-model="selectedPaket">
+
+          <option value="">
+            Pilih Paket
+          </option>
+
+          <option
+            v-for="p in paket"
+            :key="p.kode"
+            :value="p"
+          >
+            {{ p.kode }} - {{ p.nama }}
+          </option>
+
+        </select>
+      </div>
+
+      <!-- TANGGAL -->
+      <div class="form-group">
+        <label>Tanggal Kirim</label>
+
+        <input
+          type="date"
+          v-model="form.tanggalKirim"
+        >
+      </div>
+
+      <!-- TOTAL -->
+      <div class="form-group">
+        <label>Total Harga</label>
+
+        <input
+          type="text"
+          :value="'Rp ' + totalHarga.toLocaleString()"
+          readonly
+        >
+      </div>
+
+    </div>
+
+    <!-- DETAIL PAKET -->
+    <div
+      class="paket-box"
+      v-if="selectedPaket"
+    >
+
+      <h3>Isi Paket</h3>
+
+      <ul style="margin-top:10px; padding-left:20px;">
+
+        <li
+          v-for="(item,index) in selectedPaket.isi"
+          :key="index"
+        >
+          {{ item }}
+        </li>
+
+      </ul>
+
+    </div>
+
+    <div class="button-group">
+
+      <button
+        class="btn-success"
+        @click="tambahDO"
+      >
+        Tambah Delivery Order
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- TRACKING -->
+  <div class="card">
+
+    <h2>Daftar Tracking Delivery Order</h2>
+
+    <br>
+
+    <!-- SEARCH -->
+    <div class="grid">
+
+      <div class="form-group">
+        <label>Cari Nomor DO</label>
+
+        <input
+          type="text"
+          v-model="searchDO"
+          placeholder="Contoh: DO2025-001"
+        >
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+
+        <select v-model="filterStatus">
+
+          <option value="">
+            Semua
+          </option>
+
+          <option value="Dalam Perjalanan">
+            Dalam Perjalanan
+          </option>
+
+          <option value="Selesai">
+            Selesai
+          </option>
+
+        </select>
+      </div>
+
+    </div>
+
+    <!-- TABLE -->
+    <table>
+
+      <thead>
+        <tr>
+          <th>Nomor DO</th>
+          <th>Mahasiswa</th>
+          <th>Ekspedisi</th>
+          <th>Paket</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Tracking</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr
+          v-for="(item,kode) in filteredTracking"
+          :key="kode"
+        >
+
+          <td>
+            <strong>{{ kode }}</strong>
+          </td>
+
+          <td>
+
+            <mahasiswa-info
+              :item="item">
+            </mahasiswa-info>
+
+          </td>
+
+          <td>
+            {{ item.ekspedisi }}
+            <br>
+            <small>
+              {{ item.tanggalKirim }}
+            </small>
+          </td>
+
+          <td>
+            {{ item.paket }}
+          </td>
+
+          <td>
+            Rp {{ item.total.toLocaleString() }}
+          </td>
+
+          <td>
+
+            <tracking-status
+              :status="item.status">
+            </tracking-status>
+
+          </td>
+
+          <td>
+
+            <div class="timeline">
+
+              <timeline-item
+              v-for="(jalan,index) in item.perjalanan"
+              :key="index"
+              :jalan="jalan">
+            </timeline-item>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        <tr
+          v-if="
+            Object.keys(filteredTracking).length == 0
+          "
+        >
+          <td
+            colspan="7"
+            class="empty"
+          >
+            Data tracking tidak ditemukan
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+<script src="components/comp-track.js"></script>
+<script>
+new Vue({
+
+  el:'#trackingApp',
+
+  data:{
+
+    pengirimanList:
+      app.$data.pengirimanList,
+
+    paket:
+      app.$data.paket,
+
+    tracking:
+      app.$data.tracking,
+
+    selectedPaket:'',
+
+    searchDO:'',
+
+    filterStatus:'',
+
+    form:{
+
+      nomorDO:'',
+
+      nim:'',
+
+      nama:'',
+
+      ekspedisi:'',
+
+      tanggalKirim:''
+
+    }
+
+  },
+
+  computed:{
+
+    totalHarga(){
+
+      if(this.selectedPaket){
+
+        return this.selectedPaket.harga;
+
+      }
+
+      return 0;
+
+    },
+
+    filteredTracking(){
+
+      let data = {};
+
+      for(
+        let key in this.tracking
+      ){
+
+        let item =
+          this.tracking[key];
+
+        let cocokDO =
+          key
+          .toLowerCase()
+          .includes(
+            this.searchDO.toLowerCase()
+          );
+
+        let cocokStatus =
+          this.filterStatus == '' ||
+          item.status ==
+          this.filterStatus;
+
+        if(
+          cocokDO &&
+          cocokStatus
+        ){
+
+          data[key] = item;
+
+        }
+
+      }
+
+      return data;
+
+    }
+
+  },
+
+  methods:{
+
+    generateNomorDO(){
+
+      let tahun =
+        new Date().getFullYear();
+
+      let jumlah =
+        Object.keys(
+          this.tracking
+        ).length + 1;
+
+      let nomor =
+        String(jumlah)
+        .padStart(3,'0');
+
+      return (
+        'DO' +
+        tahun +
+        '-' +
+        nomor
+      );
+
+    },
+
+    tambahDO(){
+
+      if(
+        !this.form.nim ||
+        !this.form.nama ||
+        !this.form.ekspedisi ||
+        !this.selectedPaket
+      ){
+
+        alert(
+          'Semua field wajib diisi'
+        );
+
+        return;
+
+      }
+
+      this.tracking[
+        this.form.nomorDO
+      ] = {
+
+        nim:
+          this.form.nim,
+
+        nama:
+          this.form.nama,
+
+        status:
+          'Dalam Perjalanan',
+
+        ekspedisi:
+          this.form.ekspedisi,
+
+        tanggalKirim:
+          this.form.tanggalKirim,
+
+        paket:
+          this.selectedPaket.kode,
+
+        total:
+          this.selectedPaket.harga,
+
+        perjalanan:[
+
+          {
+
+            waktu:
+              new Date()
+              .toLocaleString(),
+
+            keterangan:
+              'Delivery Order dibuat'
+
+          }
+
+        ]
+
+      };
+
+      alert(
+        'Delivery Order berhasil ditambahkan'
+      );
+
+      this.resetForm();
+
+    },
+
+    resetForm(){
+
+      this.form = {
+
+        nomorDO:
+          this.generateNomorDO(),
+
+        nim:'',
+
+        nama:'',
+
+        ekspedisi:'',
+
+        tanggalKirim:
+          new Date()
+          .toISOString()
+          .substr(0,10)
+
+      };
+
+      this.selectedPaket = '';
+
+    },
+
+    getStatusClass(status){
+
+      if(
+        status ==
+        'Dalam Perjalanan'
+      ){
+
+        return 'dalam';
+
+      }
+
+      if(
+        status ==
+        'Selesai'
+      ){
+
+        return 'selesai';
+
+      }
+
+      return 'pending';
+
+    }
+
+  },
+
+  created(){
+
+    this.resetForm();
+
+  }
+
+});
+</script>
+
+</body>
+</html>
